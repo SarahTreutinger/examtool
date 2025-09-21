@@ -1,0 +1,13 @@
+{
+    "software_options": {
+        "Python": "apt install python3 python3-venv python3-pip python3-dev python3-setuptools python3-wheel python-is-python3 -y",
+        "Geany": "apt install geany -y",
+        "VSCode": "wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg\nsudo install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg\necho \"deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main\" |sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null\nrm -f packages.microsoft.gpg\n\nsudo apt install apt-transport-https -y\nsudo apt update -y\nsudo apt install code -y # or code-insiders\n\nsed -i 's|Exec=/usr/share/code/code|Exec=/usr/bin/code --no-sandbox|g' /usr/share/applications/code.desktop\nsed -i 's|Exec=/usr/bin/code --new-window|Exec=/usr/bin/code --no-sandbox --new-window|g' /usr/share/applications/code.desktop\n\necho \"alias code='code --no-sandbox'\" >> /etc/bash.bashrc",
+        "Python Extensions for Code": "EXT_DIR_USER=\"/home/$USERNAME/.vscode/extensions\" UDD_USER=\"/home/$USERNAME/.config/Code\" && mkdir -p \"$EXT_DIR_USER\" \"$UDD_USER\" && chown -R \"$USERNAME:$USERNAME\" \"/home/$USERNAME/.vscode\" \"/home/$USERNAME/.config\" && sudo -u \"$USERNAME\" HOME=\"/home/$USERNAME\" /usr/bin/code --no-sandbox --user-data-dir=\"$UDD_USER\" --extensions-dir=\"$EXT_DIR_USER\" --install-extension ms-python.python --force && sudo -u \"$USERNAME\" HOME=\"/home/$USERNAME\" /usr/bin/code --no-sandbox --user-data-dir=\"$UDD_USER\" --extensions-dir=\"$EXT_DIR_USER\" --install-extension ms-python.vscode-pylance --force && chown -R \"$USERNAME:$USERNAME\" \"$EXT_DIR_USER\" \"$UDD_USER\""
+    },
+    "studentConfig": {
+        "path": "",
+        "username": "student",
+        "password": "secure1234"
+    }
+}

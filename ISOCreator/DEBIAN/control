@@ -1,0 +1,9 @@
+Package: examtool
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3, python3-pyqt5
+Maintainer: Dein Name <dein@email.com>
+Description: Examtool – Ein Werkzeug zur Prüfungsverwaltung.
+ Ein Python-basiertes Tool zur Ausführung von Prüfungsskripten mit GUI.
