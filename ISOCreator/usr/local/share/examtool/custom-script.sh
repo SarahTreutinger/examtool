@@ -23,6 +23,7 @@ fi
 
 # == CUSTOM COMMANDS ==
 apt install python3 python3-venv python3-pip python3-dev python3-setuptools python3-wheel python-is-python3 -y
+apt install geany -y
 wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
 sudo install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg
 echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" |sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null
@@ -36,25 +37,7 @@ sed -i 's|Exec=/usr/share/code/code|Exec=/usr/bin/code --no-sandbox|g' /usr/shar
 sed -i 's|Exec=/usr/bin/code --new-window|Exec=/usr/bin/code --no-sandbox --new-window|g' /usr/share/applications/code.desktop
 
 echo "alias code='code --no-sandbox'" >> /etc/bash.bashrc
-
-EXT_DIR_USER="/home/$USERNAME/.vscode/extensions"
-UDD_USER="/home/$USERNAME/.config/Code"
-mkdir -p "$EXT_DIR_USER" "$UDD_USER"
-chown -R "$USERNAME:$USERNAME" "/home/$USERNAME/.vscode" "/home/$USERNAME/.config"
-
-sudo -u "$USERNAME" HOME="/home/$USERNAME" \
-  /usr/bin/code --no-sandbox \
-  --user-data-dir="$UDD_USER" \
-  --extensions-dir="$EXT_DIR_USER" \
-  --install-extension ms-python.python --force
-
-sudo -u "$USERNAME" HOME="/home/$USERNAME" \
-  /usr/bin/code --no-sandbox \
-  --user-data-dir="$UDD_USER" \
-  --extensions-dir="$EXT_DIR_USER" \
-  --install-extension ms-python.vscode-pylance --force
-
-chown -R "$USERNAME:$USERNAME" "$EXT_DIR_USER" "$UDD_USER"
+EXT_DIR_USER="/home/$USERNAME/.vscode/extensions" UDD_USER="/home/$USERNAME/.config/Code" && mkdir -p "$EXT_DIR_USER" "$UDD_USER" && chown -R "$USERNAME:$USERNAME" "/home/$USERNAME/.vscode" "/home/$USERNAME/.config" && sudo -u "$USERNAME" HOME="/home/$USERNAME" /usr/bin/code --no-sandbox --user-data-dir="$UDD_USER" --extensions-dir="$EXT_DIR_USER" --install-extension ms-python.python --force && sudo -u "$USERNAME" HOME="/home/$USERNAME" /usr/bin/code --no-sandbox --user-data-dir="$UDD_USER" --extensions-dir="$EXT_DIR_USER" --install-extension ms-python.vscode-pylance --force && chown -R "$USERNAME:$USERNAME" "$EXT_DIR_USER" "$UDD_USER"
 # == CUSTOM COMMANDS ==
 
 cat <<EOF > /etc/systemd/system/student-netlock.service

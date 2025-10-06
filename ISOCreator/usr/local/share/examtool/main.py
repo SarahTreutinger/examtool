@@ -708,8 +708,12 @@ class ReadExamPage(QWidget):
             self.device_layout.addWidget(QLabel(f"Fehler beim Laden: {e}"))
 
     def read_from_selected_usb(self):
-        readin_dir = os.path.join(os.path.dirname(__file__), "ReadInFiles")
+        readin_dir = os.path.join(os.path.expanduser("~"), "Downloads", "ReadInFiles")
         os.makedirs(readin_dir, exist_ok=True)
+
+        def _sanitize(s: str) -> str:
+            s = s.strip().replace(" ", "_")
+            return "".join(ch for ch in s if ch.isalnum() or ch in ("_", "-", ".")) or "Unbekannt"
 
         found_folders = 0
 
@@ -721,7 +725,6 @@ class ReadExamPage(QWidget):
                             source_path = os.path.join(root, "CustomFiles")
                             info_path = os.path.join(source_path, "student_info.txt")
 
-                            # Standardwerte
                             matrikelnummer = "Unbekannt"
                             name = "Unbekannt"
 
@@ -730,27 +733,37 @@ class ReadExamPage(QWidget):
                                     with open(info_path, "r", encoding="utf-8") as f:
                                         for line in f:
                                             if line.startswith("Name:"):
-                                                name = line.split(":", 1)[1].strip().replace(" ", "_")
+                                                name = line.split(":", 1)[1].strip()
                                             elif line.startswith("Matrikelnummer:"):
                                                 matrikelnummer = line.split(":", 1)[1].strip()
                                 except Exception as e:
                                     print(f"Fehler beim Lesen der student_info.txt: {e}")
 
-                            folder_name = f"{matrikelnummer}_{name}"
+                            folder_name = f"{_sanitize(name)}_{_sanitize(matrikelnummer)}"
                             dest_dir = os.path.join(readin_dir, folder_name)
+                            os.makedirs(dest_dir, exist_ok=True)
 
                             try:
-                                # Kopieren mit sudo rsync
-                                subprocess.run(
-                                    ["sudo", "rsync", "-a", f"{source_path}/", dest_dir],
-                                    check=True
-                                )
+                                if shutil.which("rsync"):
+                                    subprocess.run(
+                                        ["rsync", "-a", f"{source_path}/", dest_dir],
+                                        check=True
+                                    )
+                                else:
+                                    for r2, d2, f2 in os.walk(source_path):
+                                        rel = os.path.relpath(r2, source_path)
+                                        target_root = os.path.join(dest_dir, rel) if rel != "." else dest_dir
+                                        os.makedirs(target_root, exist_ok=True)
+                                        for file in f2:
+                                            shutil.copy2(os.path.join(r2, file), os.path.join(target_root, file))
                                 found_folders += 1
                             except subprocess.CalledProcessError as e:
                                 print(f"Fehler beim Kopieren von {source_path}: {e}")
+                            except Exception as e:
+                                print(f"Fehler beim Kopieren von {source_path}: {e}")
 
         if found_folders:
-            self.status_label.setText(f"{found_folders} CustomFiles-Ordner erfolgreich kopiert.")
+            self.status_label.setText(f"{found_folders} CustomFiles-Ordner erfolgreich nach ~/Downloads/ReadInFiles kopiert.")
         else:
             self.status_label.setText("Keine CustomFiles-Ordner gefunden.")
 
